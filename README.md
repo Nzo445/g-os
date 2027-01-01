@@ -11,7 +11,7 @@ Son système s'appelle **G-OS**.
 
 ### 🔴 Bientôt disponible
 
-[English version](README.en.md)
+[Avant / après](#avant--après) · [Pour les développeurs](#pour-les-développeurs) · [English version](README.en.md)
 
 </div>
 
@@ -97,6 +97,141 @@ Tout est conçu et essayé sur **une seule console : la mienne**.
 
 G-OS s'installera sur une **deuxième carte microSD**. Ta carte d'origine reste intacte : il suffira de la remettre pour retrouver la console d'usine.
 
+## Pour les développeurs
+
+Tu veux adapter G-OS à ta console, changer l'interface ou créer la tienne ? Tu peux le faire **à la main** ou avec un assistant de code comme **Claude Code** ou **Codex**. C'est d'ailleurs avec Claude Code que ce projet est fait.
+
+> [!NOTE]
+> Mes outils et mon code seront publiés ici avec la première version. En attendant, voici ce que j'ai appris sur la X9, pour commencer dès maintenant avec **ta propre carte**.
+
+### Ce que tu peux modifier
+
+| Envie | Où regarder | Difficulté |
+| --- | --- | :---: |
+| Changer les images et les icônes | `apps/theme.bin` | ●○○ |
+| Traduire ou corriger les textes | `apps/lang.bin` | ●○○ |
+| Changer la police | `res/fonts/*.sft` | ●●○ |
+| Déplacer un élément, changer une couleur | `apps/*.axf` | ●●○ |
+| Ajouter une fonction | `apps/*.axf`, `mod/*.mod` | ●●● |
+| Adapter à un autre modèle | Tout comparer d'abord | ●●● |
+
+### Comment la X9 est faite
+
+<details>
+<summary><b>La carte microSD</b></summary>
+
+<br>
+
+Elle contient deux zones. L'ordinateur ne montre que la deuxième.
+
+| Zone | Format | Position sur ma carte |
+| --- | --- | --- |
+| Système | FAT16 | octet `20972544` |
+| Jeux et médias | FAT32 | octet `67109888` |
+
+Ces positions viennent de ma carte. Vérifie les tiennes avant toute écriture.
+
+</details>
+
+<details>
+<summary><b>Les fichiers du système</b></summary>
+
+<br>
+
+| Fichier | Contenu | Format |
+| --- | --- | --- |
+| `apps/*.axf` | Les applications : accueil, réglages, musique, émulateurs | ELF ARM 32 bits |
+| `mod/*.mod` | Les services communs, comme le bureau et l'affichage | ELF ARM 32 bits |
+| `apps/theme.bin` | 889 images de l'interface | Table de 64 octets par image à partir de `0x740`, nombre d'images à `0x14` |
+| `apps/lang.bin` | 447 textes dans 24 langues | Table par langue : `0x400` anglais, `0x470` français |
+| `res/fonts/*.sft` | Les polices, une par taille | Points déjà dessinés |
+
+</details>
+
+<details>
+<summary><b>La compression <code>AZ10</code></b></summary>
+
+<br>
+
+Beaucoup d'images et de morceaux de programme commencent par `AZ10`. C'est du LZMA classique avec un en-tête différent :
+
+| Octets | Contenu |
+| --- | --- |
+| 0 à 3 | `AZ10` |
+| 4 à 7 | Taille décompressée |
+| 8 à 12 | Réglages LZMA |
+| 13 et suivants | Données |
+
+```python
+import lzma, struct
+
+def decompresser(b):
+    assert b[:4] == b"AZ10"
+    taille = struct.unpack_from("<I", b, 4)[0]
+    entete = b[8:13] + struct.pack("<Q", taille)
+    return lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(entete + b[13:], taille)
+```
+
+</details>
+
+<details>
+<summary><b>Les pièges que j'ai rencontrés</b></summary>
+
+<br>
+
+- **L'écran est tourné.** L'image est affichée en 854 × 480, mais rangée en mémoire en 480 × 854. Un oubli, et tout part d'un quart de tour.
+- **La place est comptée.** Dans un `.axf`, un morceau recompressé doit tenir dans l'espace de l'original.
+- **Les émulateurs sont séparés.** Il y en a 29 sur ma console. Une modification du menu en jeu est à faire, et à tester, dans chacun.
+- **Un écran noir ne veut pas dire que la console est morte.** Elle démarre depuis la microSD : remets ta carte d'origine.
+
+</details>
+
+### À la main
+
+1. **Copie ta carte d'origine** en entier, puis range-la. Travaille toujours sur une deuxième carte.
+2. **Note ta version** dans **Système → Informations** et compare-la à la mienne.
+3. **Extrais la zone système** de ta copie et ouvre les fichiers.
+4. **Commence petit** : une image dans `theme.bin` ou un texte dans `lang.bin`.
+5. **Vérifie la nouvelle image sur l'ordinateur**, écris-la sur la deuxième carte, puis essaie.
+
+Outils utiles : Python avec Pillow pour les images, Ghidra ou Capstone pour lire les programmes, Unicorn pour les tester sans la console.
+
+### Avec Claude Code ou Codex
+
+Mets la copie de ta carte dans un dossier, ouvre ton assistant dedans et colle ce message. Remplace les parties entre crochets.
+
+```text
+Je veux adapter l'interface de ma console portable [X9].
+Version affichée dans Système > Informations : [2611201722 500S-LD]
+Copie complète de ma carte : [original.img]
+Ce que je veux changer : [la couleur de l'accueil]
+
+Lis d'abord la partie « Pour les développeurs » de
+https://github.com/Nzo445/g-os
+
+Règles :
+- Ne modifie jamais original.img. Travaille sur une copie.
+- N'écris jamais sur une carte ou un disque sans mon accord.
+- Vérifie les positions et les formats sur MA copie. Ceux du dépôt
+  viennent d'une autre console et peuvent être différents.
+- Si ma version est différente, compare avant de modifier.
+- Fais un seul petit changement à la fois et montre-moi un aperçu.
+- Avant chaque essai, contrôle la partition système, la taille des
+  fichiers et que rien d'autre n'a changé.
+- Dis-moi ce qui est vérifié et ce qui reste à essayer sur la console.
+
+Commence par analyser la copie et me dire ce que tu reconnais.
+Ne modifie rien pour l'instant.
+```
+
+L'assistant peut se tromper, et il ne voit pas ta console. **Une photo de l'écran après chaque essai** l'aide plus qu'une longue explication.
+
+### Partager ton travail
+
+Une autre version de la X9, une découverte, une idée d'interface ? Ouvre une *issue* avec ton modèle, ta version et une photo.
+
+Ne publie pas la copie de ta carte : elle contient le système du fabricant et des jeux qui ne sont pas libres. Partage plutôt tes outils, tes images et tes explications.
+
 ## Où en est le projet
 
 - [x] Nouvel accueil, listes et réglages
@@ -106,6 +241,7 @@ G-OS s'installera sur une **deuxième carte microSD**. Ta carte d'origine reste 
 - [x] Français et anglais
 - [ ] Derniers essais sur la console
 - [ ] Guide d'installation
+- [ ] Outils et code source
 - [ ] Première version publique
 
 Pour être prévenu de la sortie : **Watch → Custom → Releases**, en haut de cette page. Une ⭐ aide aussi le projet à se faire connaître.

@@ -11,7 +11,7 @@ Its system is called **G-OS**.
 
 ### 🔴 Coming soon
 
-[Version française](README.md)
+[Before / after](#before--after) · [For developers](#for-developers) · [Version française](README.md)
 
 </div>
 
@@ -97,6 +97,141 @@ Everything is designed and tested on **a single console: mine**.
 
 G-OS will be installed on a **second microSD card**. Your original card stays untouched: put it back in to return to the factory console.
 
+## For developers
+
+Want to adapt G-OS to your console, change the interface or build your own? You can do it **by hand** or with a coding assistant such as **Claude Code** or **Codex**. This project is itself made with Claude Code.
+
+> [!NOTE]
+> My tools and code will be published here with the first version. Until then, here is what I learned about the X9, so you can start now with **your own card**.
+
+### What you can change
+
+| Goal | Where to look | Difficulty |
+| --- | --- | :---: |
+| Change images and icons | `apps/theme.bin` | ●○○ |
+| Translate or fix text | `apps/lang.bin` | ●○○ |
+| Change the font | `res/fonts/*.sft` | ●●○ |
+| Move an element, change a colour | `apps/*.axf` | ●●○ |
+| Add a feature | `apps/*.axf`, `mod/*.mod` | ●●● |
+| Adapt to another model | Compare everything first | ●●● |
+
+### How the X9 is built
+
+<details>
+<summary><b>The microSD card</b></summary>
+
+<br>
+
+It holds two areas. A computer only shows the second one.
+
+| Area | Format | Position on my card |
+| --- | --- | --- |
+| System | FAT16 | byte `20972544` |
+| Games and media | FAT32 | byte `67109888` |
+
+These positions come from my card. Check yours before writing anything.
+
+</details>
+
+<details>
+<summary><b>The system files</b></summary>
+
+<br>
+
+| File | Content | Format |
+| --- | --- | --- |
+| `apps/*.axf` | Applications: home, settings, music, emulators | 32-bit ARM ELF |
+| `mod/*.mod` | Shared services, such as the desktop and display | 32-bit ARM ELF |
+| `apps/theme.bin` | 889 interface images | Table of 64 bytes per image from `0x740`, image count at `0x14` |
+| `apps/lang.bin` | 447 texts in 24 languages | One table per language: `0x400` English, `0x470` French |
+| `res/fonts/*.sft` | Fonts, one per size | Pre-drawn dots |
+
+</details>
+
+<details>
+<summary><b><code>AZ10</code> compression</b></summary>
+
+<br>
+
+Many images and program sections start with `AZ10`. It is standard LZMA with a different header:
+
+| Bytes | Content |
+| --- | --- |
+| 0 to 3 | `AZ10` |
+| 4 to 7 | Decompressed size |
+| 8 to 12 | LZMA properties |
+| 13 onwards | Data |
+
+```python
+import lzma, struct
+
+def decompress(b):
+    assert b[:4] == b"AZ10"
+    size = struct.unpack_from("<I", b, 4)[0]
+    header = b[8:13] + struct.pack("<Q", size)
+    return lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(header + b[13:], size)
+```
+
+</details>
+
+<details>
+<summary><b>Traps I ran into</b></summary>
+
+<br>
+
+- **The screen is rotated.** The picture is shown at 854 × 480 but stored in memory as 480 × 854. Forget it and everything turns by 90 degrees.
+- **Space is tight.** In an `.axf`, a recompressed section must fit in the space of the original.
+- **Emulators are separate.** There are 29 on my console. A change to the in-game menu has to be made, and tested, in each one.
+- **A black screen does not mean a dead console.** It boots from the microSD card: put your original card back in.
+
+</details>
+
+### By hand
+
+1. **Copy your whole original card**, then put it away. Always work on a second card.
+2. **Note your version** in the system information screen and compare it with mine.
+3. **Extract the system area** from your copy and open the files.
+4. **Start small**: one image in `theme.bin` or one text in `lang.bin`.
+5. **Check the new image on your computer**, write it to the second card, then try it.
+
+Useful tools: Python with Pillow for images, Ghidra or Capstone to read the programs, Unicorn to test them without the console.
+
+### With Claude Code or Codex
+
+Put the copy of your card in a folder, open your assistant there and paste this message. Replace the parts in brackets.
+
+```text
+I want to adapt the interface of my handheld console [X9].
+Version shown on the system information screen: [2611201722 500S-LD]
+Full copy of my card: [original.img]
+What I want to change: [the colour of the home screen]
+
+First read the "For developers" section of README.en.md in
+https://github.com/Nzo445/g-os
+
+Rules:
+- Never modify original.img. Work on a copy.
+- Never write to a card or disk without my approval.
+- Check positions and formats on MY copy. Those in the repository come
+  from another console and may differ.
+- If my version is different, compare before changing anything.
+- Make one small change at a time and show me a preview.
+- Before each test, check the system partition, the file sizes, and that
+  nothing else has changed.
+- Tell me what is verified and what still has to be tried on the console.
+
+Start by analysing the copy and telling me what you recognise.
+Do not change anything yet.
+```
+
+The assistant can be wrong, and it cannot see your console. **A photo of the screen after each test** helps it more than a long explanation.
+
+### Share your work
+
+Another version of the X9, a discovery, an interface idea? Open an issue with your model, your version and a photo.
+
+Do not publish the copy of your card: it contains the manufacturer's system and games that are not free to share. Share your tools, images and explanations instead.
+
 ## Where the project stands
 
 - [x] New home, lists and settings
@@ -106,6 +241,7 @@ G-OS will be installed on a **second microSD card**. Your original card stays un
 - [x] French and English
 - [ ] Final tests on the console
 - [ ] Installation guide
+- [ ] Tools and source code
 - [ ] First public release
 
 To hear about the release: **Watch → Custom → Releases**, at the top of this page. A ⭐ also helps people find the project.
