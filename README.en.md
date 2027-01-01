@@ -160,8 +160,7 @@ diskutil eject /dev/diskN
 
 Your password stays invisible as you type it. The copy shows nothing for several minutes: **Ctrl + T** displays its progress. Then put the original card away.
 
-> [!CAUTION]
-> In `dd`, `if=` is what you read and `of=` is what you write. Swapping them would erase your card. No command on this page writes to a card.
+> ⚠️ **Careful.** In `dd`, `if=` is what you read and `of=` is what you write. Swapping them would erase your card. No command on this page writes to a card.
 
 **3. Extract only the system, without the games**
 

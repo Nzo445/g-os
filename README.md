@@ -160,8 +160,7 @@ diskutil eject /dev/diskN
 
 Le mot de passe reste invisible quand tu le tapes. La copie ne montre rien pendant plusieurs minutes : **Ctrl + T** affiche où elle en est. Ensuite, range la carte d'origine.
 
-> [!CAUTION]
-> Dans `dd`, `if=` est ce qu'on lit et `of=` ce qu'on écrit. Les inverser effacerait ta carte. Aucune commande de cette page n'écrit sur une carte.
+> ⚠️ **Attention.** Dans `dd`, `if=` est ce qu'on lit et `of=` ce qu'on écrit. Les inverser effacerait ta carte. Aucune commande de cette page n'écrit sur une carte.
 
 **3. Extraire seulement le système, sans les jeux**
 
