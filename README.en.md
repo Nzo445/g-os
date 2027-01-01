@@ -90,7 +90,7 @@ Everything is designed and tested on **a single console: mine**.
 | Processor | Allwinner, F1C family (ARM9) |
 | Original system | Melis |
 | Screen | 854 × 480 |
-| Storage | microSD, required to boot |
+| Storage | microSD accessible from the outside, required to boot |
 
 > [!WARNING]
 > **No guarantee on other consoles.** Models sold under the same name may contain different parts or software. Compare your version with mine in the system information screen before trying anything.
@@ -130,6 +130,82 @@ It holds two areas. A computer only shows the second one.
 | Games and media | FAT32 | byte `67109888` |
 
 These positions come from my card. Check yours before writing anything.
+
+</details>
+
+<details>
+<summary><b>Copying the card and extracting the system on a Mac</b></summary>
+
+<br>
+
+On my X9, the microSD card is **accessible from the outside**: nothing to take apart. Turn the console off, take the card out and connect it to the Mac with a card reader. Then open **Terminal** and run the commands one at a time.
+
+**1. Find the card**
+
+```bash
+diskutil list
+```
+
+Look for the `external, physical` disk that matches the size of your card, about 8 GB for mine. From here on, replace `diskN` with its name, for example `disk6`. This number changes each time you plug the card in.
+
+If macOS says the disk is not readable, choose **Ignore**. Never click **Initialize**.
+
+**2. Copy the whole card**
+
+```bash
+diskutil unmountDisk /dev/diskN
+sudo dd if=/dev/rdiskN of="$HOME/Desktop/original.img" bs=4m
+diskutil eject /dev/diskN
+```
+
+Your password stays invisible as you type it. The copy shows nothing for several minutes: **Ctrl + T** displays its progress. Then put the original card away.
+
+> [!CAUTION]
+> In `dd`, `if=` is what you read and `of=` is what you write. Swapping them would erase your card. No command on this page writes to a card.
+
+**3. Extract only the system, without the games**
+
+```bash
+cd ~/Desktop
+dd if=original.img of=systeme.img bs=512 skip=40962 count=90112
+```
+
+`systeme.img` must be exactly `46137344` bytes:
+
+```bash
+stat -f %z systeme.img
+```
+
+**4. Open the system files**
+
+With [Homebrew](https://brew.sh) and 7-Zip:
+
+```bash
+brew install sevenzip
+7zz x systeme.img -osysteme
+```
+
+You get a `systeme` folder with `apps`, `mod`, `res` and the rest.
+
+**5. Keep the boot area and the system, without the games**
+
+A 67 MB image, much lighter than the full card:
+
+```bash
+dd if=original.img of=sans-jeux.img bs=512 count=131074
+```
+
+**6. Put a modified system back into a copy**
+
+```bash
+cp sans-jeux.img essai.img
+dd if=systeme.img of=essai.img bs=512 seek=40962 conv=notrunc
+stat -f %z essai.img
+```
+
+`essai.img` must still be `67109888` bytes. You can write it with [balenaEtcher](https://etcher.balena.io) to your **second card**, already copied from the original.
+
+The numbers `40962`, `90112` and `131074` match my card, in blocks of 512 bytes. On another version, check them first.
 
 </details>
 
@@ -190,7 +266,7 @@ def decompress(b):
 
 1. **Copy your whole original card**, then put it away. Always work on a second card.
 2. **Note your version** in the system information screen and compare it with mine.
-3. **Extract the system area** from your copy and open the files.
+3. **Extract the system area** from your copy and open the files. The Mac commands are just above.
 4. **Start small**: one image in `theme.bin` or one text in `lang.bin`.
 5. **Check the new image on your computer**, write it to the second card, then try it.
 

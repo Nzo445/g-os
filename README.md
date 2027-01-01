@@ -90,7 +90,7 @@ Tout est conçu et essayé sur **une seule console : la mienne**.
 | Processeur | Allwinner, famille F1C (ARM9) |
 | Système d'origine | Melis |
 | Écran | 854 × 480 |
-| Stockage | microSD, indispensable au démarrage |
+| Stockage | microSD accessible de l'extérieur, indispensable au démarrage |
 
 > [!WARNING]
 > **Aucune garantie sur les autres consoles.** Des modèles vendus sous le même nom peuvent contenir des composants ou un logiciel différents. Compare ta version à la mienne dans **Réglages → Système → Informations** avant d'essayer quoi que ce soit.
@@ -130,6 +130,82 @@ Elle contient deux zones. L'ordinateur ne montre que la deuxième.
 | Jeux et médias | FAT32 | octet `67109888` |
 
 Ces positions viennent de ma carte. Vérifie les tiennes avant toute écriture.
+
+</details>
+
+<details>
+<summary><b>Copier la carte et extraire le système sur Mac</b></summary>
+
+<br>
+
+Sur ma X9, la microSD est **accessible de l'extérieur** : rien à démonter. Éteins la console, sors la carte et branche-la au Mac avec un lecteur. Ouvre ensuite le **Terminal** et lance les commandes une par une.
+
+**1. Trouver la carte**
+
+```bash
+diskutil list
+```
+
+Repère le disque `external, physical` qui a la taille de ta carte, environ 8 Go pour la mienne. Dans la suite, remplace `diskN` par son nom, par exemple `disk6`. Ce numéro change d'un branchement à l'autre.
+
+Si macOS dit que le disque n'est pas lisible, choisis **Ignorer**. Ne clique jamais sur **Initialiser**.
+
+**2. Copier toute la carte**
+
+```bash
+diskutil unmountDisk /dev/diskN
+sudo dd if=/dev/rdiskN of="$HOME/Desktop/original.img" bs=4m
+diskutil eject /dev/diskN
+```
+
+Le mot de passe reste invisible quand tu le tapes. La copie ne montre rien pendant plusieurs minutes : **Ctrl + T** affiche où elle en est. Ensuite, range la carte d'origine.
+
+> [!CAUTION]
+> Dans `dd`, `if=` est ce qu'on lit et `of=` ce qu'on écrit. Les inverser effacerait ta carte. Aucune commande de cette page n'écrit sur une carte.
+
+**3. Extraire seulement le système, sans les jeux**
+
+```bash
+cd ~/Desktop
+dd if=original.img of=systeme.img bs=512 skip=40962 count=90112
+```
+
+`systeme.img` doit faire exactement `46137344` octets :
+
+```bash
+stat -f %z systeme.img
+```
+
+**4. Ouvrir les fichiers du système**
+
+Avec [Homebrew](https://brew.sh) et 7-Zip :
+
+```bash
+brew install sevenzip
+7zz x systeme.img -osysteme
+```
+
+Tu obtiens un dossier `systeme` avec `apps`, `mod`, `res` et le reste.
+
+**5. Garder le démarrage et le système, sans les jeux**
+
+Une image de 67 Mo, bien plus légère que la carte entière :
+
+```bash
+dd if=original.img of=sans-jeux.img bs=512 count=131074
+```
+
+**6. Remettre un système modifié dans une copie**
+
+```bash
+cp sans-jeux.img essai.img
+dd if=systeme.img of=essai.img bs=512 seek=40962 conv=notrunc
+stat -f %z essai.img
+```
+
+`essai.img` doit toujours faire `67109888` octets. Tu peux l'écrire avec [balenaEtcher](https://etcher.balena.io) sur ta **deuxième carte**, déjà copiée depuis l'originale.
+
+Les nombres `40962`, `90112` et `131074` correspondent à ma carte, en blocs de 512 octets. Sur une autre version, vérifie-les d'abord.
 
 </details>
 
@@ -190,7 +266,7 @@ def decompresser(b):
 
 1. **Copie ta carte d'origine** en entier, puis range-la. Travaille toujours sur une deuxième carte.
 2. **Note ta version** dans **Système → Informations** et compare-la à la mienne.
-3. **Extrais la zone système** de ta copie et ouvre les fichiers.
+3. **Extrais la zone système** de ta copie et ouvre les fichiers. Les commandes pour Mac sont juste au-dessus.
 4. **Commence petit** : une image dans `theme.bin` ou un texte dans `lang.bin`.
 5. **Vérifie la nouvelle image sur l'ordinateur**, écris-la sur la deuxième carte, puis essaie.
 
