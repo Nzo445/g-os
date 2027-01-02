@@ -87,10 +87,16 @@ Everything is designed and tested on **a single console: mine**.
 | --- | --- |
 | Model | **X9** |
 | Original version | `2611201722 500S-LD` |
-| Processor | Allwinner, F1C family (ARM9) |
+| Circuit board | `G20i_X9_NEW500_V15`, dated 24 October 2026 |
+| Chip | Marked `STJ-6`, very likely from the Allwinner F1C family |
+| Core | ARM926EJ-S, 648 MHz requested at boot |
 | Original system | Melis |
 | Screen | 854 × 480 |
 | Storage | microSD accessible from the outside, required to boot |
+
+<img src="images/carte-x9.jpg" width="420" alt="Circuit board of my X9: black chip marked STJ-6 and the text G20i_X9_NEW500_V15">
+
+The exact chip model is not confirmed. Its package resembles the F1C100s and F1C200s, and the "500" in the names suggests an F1C500s. If you have already opened your X9, compare the name printed on the board with mine.
 
 > [!WARNING]
 > **No guarantee on other consoles.** Models sold under the same name may contain different parts or software. Compare your version with mine in the system information screen before trying anything.

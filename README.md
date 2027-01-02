@@ -87,10 +87,16 @@ Tout est conçu et essayé sur **une seule console : la mienne**.
 | --- | --- |
 | Modèle | **X9** |
 | Version d'origine | `2611201722 500S-LD` |
-| Processeur | Allwinner, famille F1C (ARM9) |
+| Carte électronique | `G20i_X9_NEW500_V15`, datée du 24/10/2026 |
+| Puce | Marquée `STJ-6`, très probablement de la famille Allwinner F1C |
+| Cœur | ARM926EJ-S, 648 MHz demandés au démarrage |
 | Système d'origine | Melis |
 | Écran | 854 × 480 |
 | Stockage | microSD accessible de l'extérieur, indispensable au démarrage |
+
+<img src="images/carte-x9.jpg" width="420" alt="Carte électronique de ma X9 : puce noire marquée STJ-6 et inscription G20i_X9_NEW500_V15">
+
+Le modèle exact de la puce n'est pas confirmé. Son boîtier fait penser aux F1C100s et F1C200s, et le « 500 » des noms à une F1C500s. Si tu as déjà ouvert ta X9, compare le nom imprimé sur la carte au mien.
 
 > [!WARNING]
 > **Aucune garantie sur les autres consoles.** Des modèles vendus sous le même nom peuvent contenir des composants ou un logiciel différents. Compare ta version à la mienne dans **Réglages → Système → Informations** avant d'essayer quoi que ce soit.
