@@ -17,7 +17,7 @@ Son système s'appelle **G-OS**.
 
 <br>
 
-<img src="images/console.png" alt="Dessin de la console X9 avec le nouvel écran d'accueil et le dernier jeu prêt à reprendre">
+<img src="images/avant-apres-fr.png" alt="20€. Et pourtant. La console X9 penchée, son écran coupé en deux : interface d'origine à gauche, G-OS à droite">
 
 ## Le projet
 

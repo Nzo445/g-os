@@ -17,7 +17,7 @@ Its system is called **G-OS**.
 
 <br>
 
-<img src="images/console.png" alt="Drawing of the X9 handheld showing the new home screen, with the last game ready to resume">
+<img src="images/avant-apres-en.png" alt="€20. Seriously. The X9 handheld tilted, its screen split in two: original interface on the left, G-OS on the right">
 
 ## The project
 
